@@ -57,4 +57,13 @@
         <item>screenshot</item>
         <item>app</item>
     </string-array>
+
+    <string-array name="ai_clipboard_target_entries" translatable="false">
+        <item>Gemini</item>
+        <item>Claude</item>
+    </string-array>
+    <string-array name="ai_clipboard_target_values" translatable="false">
+        <item>gemini</item>
+        <item>claude</item>
+    </string-array>
 </resources>

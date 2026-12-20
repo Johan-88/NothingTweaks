@@ -172,8 +172,9 @@
     <!-- AI & Misc -->
     <string name="cat_ai_misc">AI &amp; Misc</string>
     
-    <string name="pref_ai_clipboard_gemini">Gemini AI Clipboard Chip</string>
-    <string name="pref_ai_clipboard_gemini_desc">Forces the ChatGPT clipboard AI feature to work with Gemini.</string>
+    <string name="pref_ai_clipboard_gemini">AI Clipboard Chip (Gemini / Claude)</string>
+    <string name="pref_ai_clipboard_gemini_desc">Forces the ChatGPT clipboard and screenshot AI feature to work with Gemini or Claude.</string>
+    <string name="pref_ai_clipboard_target">AI assistant</string>
     
     <string name="pref_temp_warning_bypass">Disable Temperature Warnings</string>
     <string name="pref_temp_warning_bypass_desc">Disables the high-temperature warning popups from the system.</string>

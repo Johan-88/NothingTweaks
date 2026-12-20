@@ -16,6 +16,8 @@ class AIClipboardHooks : HookModule {
         const val KEY_AI_CLIPBOARD = "ai_clipboard_gemini"
         private const val PACKAGE_GEMINI = "com.google.android.apps.bard"
         private const val PACKAGE_CHATGPT = "com.openai.chatgpt"
+        private const val PACKAGE_CLAUDE = "com.anthropic.claude"
+        const val KEY_AI_TARGET = "ai_clipboard_target"
 
         private const val TEXT_TO_FILE_THRESHOLD = 3000
         private const val MAX_DIRECT_TEXT_LENGTH = 5000
@@ -24,14 +26,29 @@ class AIClipboardHooks : HookModule {
     override fun handleLoadPackage(lpparam: LoadPackageParam, prefs: Prefs) {
         val classLoader = lpparam.classLoader
 
-        fun hasGemini(context: Context): Boolean {
+        fun isInstalled(context: Context, pkg: String): Boolean {
             return try {
-                context.packageManager.getPackageInfo(PACKAGE_GEMINI, 0)
+                context.packageManager.getPackageInfo(pkg, 0)
                 true
             } catch (_: Throwable) {
                 false
             }
         }
+
+        // assistant chosen in settings (gemini / claude), falls back to whichever is installed
+        fun targetPackage(context: Context): String? {
+            val preferred = if (prefs.getString(KEY_AI_TARGET, "gemini") == "claude") PACKAGE_CLAUDE else PACKAGE_GEMINI
+            val other = if (preferred == PACKAGE_CLAUDE) PACKAGE_GEMINI else PACKAGE_CLAUDE
+            return when {
+                isInstalled(context, preferred) -> preferred
+                isInstalled(context, other) -> other
+                else -> null
+            }
+        }
+
+        fun isTargetPackage(pkg: String?): Boolean = pkg == PACKAGE_GEMINI || pkg == PACKAGE_CLAUDE
+
+        fun hasGemini(context: Context): Boolean = targetPackage(context) != null
 
         fun hasChatGPT(context: Context): Boolean {
             return try {
@@ -83,7 +100,7 @@ class AIClipboardHooks : HookModule {
                     intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                     intent.clipData = android.content.ClipData.newUri(context.contentResolver, "clipboard_snippet.txt", fileUri)
                     try {
-                        context.grantUriPermission(PACKAGE_GEMINI, fileUri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                        context.grantUriPermission(targetPackage(context) ?: PACKAGE_GEMINI, fileUri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
                     } catch (_: Throwable) {}
                     return
                 }
@@ -107,7 +124,7 @@ class AIClipboardHooks : HookModule {
         ): Intent {
             val intent = Intent(Intent.ACTION_SEND).apply {
                 addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
-                `package` = PACKAGE_GEMINI
+                `package` = targetPackage(context) ?: PACKAGE_GEMINI
             }
 
             var text: String? = null
@@ -194,7 +211,7 @@ class AIClipboardHooks : HookModule {
             try {
                 context.startActivity(intent)
                 val mode = if (intent.hasExtra(Intent.EXTRA_STREAM)) "file_stream" else "text"
-                XposedBridge.log("$TAG Clipboard: Started Gemini ($mode)")
+                XposedBridge.log("$TAG Clipboard: Started ${intent.`package`} ($mode)")
             } catch (e: Exception) {
                 XposedBridge.log("$TAG Clipboard: Failed to start Gemini: ${e.message}")
             }
@@ -301,8 +318,8 @@ class AIClipboardHooks : HookModule {
                     override fun beforeHookedMethod(param: MethodHookParam) {
                         if (!prefs.getBoolean(KEY_AI_CLIPBOARD, false)) return
                         val intent = (if (param.args.size > 1) param.args[1] else param.args.getOrNull(0)) as? Intent ?: return
-                        val isGemini = intent.`package` == PACKAGE_GEMINI ||
-                                intent.component?.packageName == PACKAGE_GEMINI
+                        val isGemini = isTargetPackage(intent.`package`) ||
+                                isTargetPackage(intent.component?.packageName)
                         if (isGemini) {
                             val context = getContext(param.thisObject)
                             if (context != null) {
@@ -338,7 +355,7 @@ class AIClipboardHooks : HookModule {
                         val context = getContext(param.thisObject)
                         if (context != null && hasGemini(context)) {
                             originalIntent.component = null
-                            originalIntent.setPackage(PACKAGE_GEMINI)
+                            originalIntent.setPackage(targetPackage(context))
                             originalIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                             param.result = originalIntent
                         }
@@ -355,8 +372,8 @@ class AIClipboardHooks : HookModule {
                     override fun beforeHookedMethod(param: MethodHookParam) {
                         if (!prefs.getBoolean(KEY_AI_CLIPBOARD, false)) return
                         val intent = param.args[0] as? Intent ?: return
-                        val isGemini = intent.`package` == PACKAGE_GEMINI ||
-                                intent.component?.packageName == PACKAGE_GEMINI
+                        val isGemini = isTargetPackage(intent.`package`) ||
+                                isTargetPackage(intent.component?.packageName)
                         if (isGemini) {
                             val context = getContext(param.thisObject)
                             if (context != null) {

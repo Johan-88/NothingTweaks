@@ -368,6 +368,17 @@
             app:defaultValue="false"
             app:iconSpaceReserved="false" />
 
+        <ListPreference
+            app:key="ai_clipboard_target"
+            app:title="@string/pref_ai_clipboard_target"
+            app:summary="%s"
+            app:entries="@array/ai_clipboard_target_entries"
+            app:entryValues="@array/ai_clipboard_target_values"
+            app:defaultValue="gemini"
+            app:dependency="ai_clipboard_gemini"
+            app:useSimpleSummaryProvider="true"
+            app:iconSpaceReserved="false" />
+
         <EditTextPreference
             app:key="volume_panel_timeout"
             app:title="@string/pref_volume_timeout"

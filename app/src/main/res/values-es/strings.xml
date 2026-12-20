@@ -173,8 +173,9 @@
     <!-- AI & Misc -->
     <string name="cat_ai_misc">IA &amp; Otros</string>
     
-    <string name="pref_ai_clipboard_gemini">Chip del portapapeles Gemini AI</string>
-    <string name="pref_ai_clipboard_gemini_desc">Fuerza que la función de IA del portapapeles de ChatGPT funcione con Gemini.</string>
+    <string name="pref_ai_clipboard_gemini">Chip de IA del portapapeles (Gemini / Claude)</string>
+    <string name="pref_ai_clipboard_gemini_desc">Hace que la función de IA del portapapeles y las capturas de ChatGPT funcione con Gemini o Claude.</string>
+    <string name="pref_ai_clipboard_target">Asistente de IA</string>
     
     <string name="pref_temp_warning_bypass">Desactivar advertencias de temperatura</string>
     <string name="pref_temp_warning_bypass_desc">Desactiva las ventanas emergentes del sistema sobre temperatura alta.</string>
