@@ -10,6 +10,7 @@ import com.souleven.nothingos.hooks.LockScreenHooks
 import com.souleven.nothingos.hooks.Prefs
 import com.souleven.nothingos.hooks.VolumeHooks
 import com.souleven.nothingos.hooks.NavBarHooks
+import com.souleven.nothingos.hooks.EdgeBackWithButtonsHooks
 import com.souleven.nothingos.hooks.ImeNavBarHooks
 import com.souleven.nothingos.hooks.AIClipboardHooks
 import com.souleven.nothingos.hooks.MiscHooks
@@ -115,6 +116,9 @@ class MainHook : IXposedHookLoadPackage {
         if (lpparam.packageName == PKG_SYSTEMUI || lpparam.packageName == PKG_LAUNCHER) {
             hooks.add("NavBarHooks" to NavBarHooks())
             hooks.add("BackGestureKillHooks" to BackGestureKillHooks())
+        }
+        if (lpparam.packageName == PKG_SYSTEMUI) {
+            hooks.add("EdgeBackWithButtonsHooks" to EdgeBackWithButtonsHooks())
         }
         if (lpparam.packageName == PKG_LAUNCHER) {
             hooks.add("LauncherHooks" to LauncherHooks())

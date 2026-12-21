@@ -63,6 +63,8 @@
     <string name="title_hide_ime_bar">Hide Keyboard Space</string>
     <string name="summary_hide_ime_bar">Removes empty space under the keyboard and hides the navigation handle while typing.</string>
 
+    <string name="pref_edge_back_with_buttons">Side back gesture with buttons</string>
+    <string name="pref_edge_back_with_buttons_desc">Swipe from the screen edges to go back while using 3-button navigation.</string>
     <string name="pref_back_gesture_kill_title">Back Gesture Hold to Kill App</string>
     <string name="pref_back_gesture_kill_summary">Hold the back gesture or back button to force close the foreground app.</string>
 

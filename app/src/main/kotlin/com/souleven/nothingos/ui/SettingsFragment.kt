@@ -66,6 +66,7 @@ class SettingsFragment : PreferenceFragmentCompat(), SharedPreferences.OnSharedP
         requireRebootOnEnable("allow_180_rotation")
         requireRebootOnEnable("pref_advanced_power_menu")
         requireRebootOnEnable("pref_back_gesture_kill")
+        requireRebootOnEnable("pref_edge_back_with_buttons")
         requireRebootOnEnable("pref_disable_flag_secure")
         requireRebootOnEnable(PowerButtonHooks.KEY_CUSTOM_APP)
 

@@ -271,6 +271,13 @@
             app:iconSpaceReserved="false" />
 
         <SwitchPreferenceCompat
+            app:key="pref_edge_back_with_buttons"
+            app:title="@string/pref_edge_back_with_buttons"
+            app:summary="@string/pref_edge_back_with_buttons_desc"
+            app:defaultValue="false"
+            app:iconSpaceReserved="false" />
+
+        <SwitchPreferenceCompat
             app:key="pref_hide_ime_bar"
             app:title="@string/title_hide_ime_bar"
             app:summary="@string/summary_hide_ime_bar"
