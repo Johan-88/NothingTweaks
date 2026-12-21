@@ -1,0 +1,86 @@
+name: Sync upstream + build
+
+on:
+  schedule:
+    - cron: '41 4 * * *'   # cada día ~05:41 (hora España invierno)
+  push:
+    branches: [main]       # compilar al subir cambios propios
+  workflow_dispatch:
+    inputs:
+      force:
+        description: 'Compilar aunque no haya cambios en el original'
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+jobs:
+  sync-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Traer cambios del original
+        id: sync
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git remote add upstream https://github.com/RevealedSoulEven/NothingTweaks.git
+          git fetch upstream main
+          if git merge-base --is-ancestor upstream/main HEAD; then
+            echo "Sin cambios en el original"
+            echo "changed=false" >> $GITHUB_OUTPUT
+          else
+            git log --no-merges --pretty='- %s' HEAD..upstream/main > upstream-changes.txt
+            # Reaplicar los commits propios encima del original (si hay conflicto, falla aquí)
+            git rebase upstream/main
+            echo "changed=true" >> $GITHUB_OUTPUT
+          fi
+
+      - name: set up JDK
+        if: steps.sync.outputs.changed == 'true' || inputs.force || github.event_name == 'push'
+        uses: actions/setup-java@v4
+        with:
+          distribution: zulu
+          java-version: '17'
+          cache: gradle
+
+      - name: Compilar
+        if: steps.sync.outputs.changed == 'true' || inputs.force || github.event_name == 'push'
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+
+      # Solo se sube si ha compilado bien
+      - name: Subir rebase a main
+        if: steps.sync.outputs.changed == 'true'
+        run: git push --force-with-lease=main:${{ github.sha }} origin HEAD:main
+
+      - name: Datos de la versión
+        if: steps.sync.outputs.changed == 'true' || inputs.force || github.event_name == 'push'
+        id: vars
+        run: |
+          VERSION=$(sed -n 's/.*versionName = "\([^"]*\)".*/\1/p' app/build.gradle.kts | head -1)
+          SHA8=$(git rev-parse --short=8 HEAD)
+          echo "version=$VERSION" >> $GITHUB_OUTPUT
+          TAG="$VERSION-$SHA8"
+          if git ls-remote --exit-code --tags origin "refs/tags/$TAG" >/dev/null 2>&1; then
+            TAG="$TAG-r${{ github.run_number }}"
+          fi
+          echo "tag=$TAG" >> $GITHUB_OUTPUT
+          mv app/build/outputs/apk/debug/*.apk "NothingTweaks-$VERSION-mod.apk"
+          { echo "Compilado automáticamente con los cambios del original + mods propios."; echo; echo "Cambios del original:"; cat upstream-changes.txt 2>/dev/null || echo "- (sin cambios del original)"; } > release-body.txt
+
+      - name: Publicar release (avisa en el móvil)
+        if: steps.sync.outputs.changed == 'true' || inputs.force || github.event_name == 'push'
+        uses: softprops/action-gh-release@v2
+        with:
+          name: NothingTweaks ${{ steps.vars.outputs.version }} (mod)
+          tag_name: ${{ steps.vars.outputs.tag }}
+          target_commitish: main
+          body_path: release-body.txt
+          make_latest: true
+          files: NothingTweaks-*-mod.apk

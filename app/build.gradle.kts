@@ -18,6 +18,13 @@ android {
     }
 
     signingConfigs {
+        // fixed key for the fork's builds, so updates install over the previous one
+        create("mod") {
+            storeFile = rootProject.file("mod-key.jks")
+            storePassword = "modkey123"
+            keyAlias = "mod"
+            keyPassword = "modkey123"
+        }
         create("release") {
             val ks = System.getenv("ANDROID_KEYSTORE_PATH")
             if (!ks.isNullOrBlank()) {
@@ -40,6 +47,7 @@ android {
             )
         }
         debug {
+            signingConfig = signingConfigs.getByName("mod")
             isMinifyEnabled = false
             isShrinkResources = false
         }
