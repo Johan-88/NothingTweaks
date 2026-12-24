@@ -62,34 +62,40 @@ class LauncherHooks : HookModule {
                 }
             })
 
-            XposedBridge.hookAllMethods(helper, "addCommand", object : XC_MethodHook() {
+            // Se actúa al ejecutar la orden, no al encolarla: puede haber llegado antes de cerrar
+            XposedBridge.hookAllMethods(helper, "executeCommand", object : XC_MethodHook() {
                 override fun beforeHookedMethod(param: MethodHookParam) {
-                    // Todas las variantes acaban en la de 3 argumentos
-                    if (param.args.size != 3) return
-                    if ((param.args[0] as? Enum<*>)?.name != "TOGGLE") {
-                        // Otra orden (p. ej. inicio) anula la apertura pendiente
-                        handler.removeCallbacksAndMessages(null)
-                        return
-                    }
-                    if (!prefs.getBoolean(PREF_FIX_RECENTS_FREEZE, false)) return
+                    if (param.args.size != 2) return
+                    val command = param.args[0] ?: return
+                    val callback = param.args[1] ?: return
+                    val type = XposedHelpers.callMethod(command, "getType") as? Enum<*>
+                    if (type?.name != "TOGGLE") return
+
+                    val enabled = prefs.getBoolean(PREF_FIX_RECENTS_FREEZE, false)
                     val wait = lastFinish + RECENTS_SETTLE_MS - SystemClock.uptimeMillis()
-                    if (wait <= 0) return
+                    XposedBridge.log("$TAG Recents toggle: enabled=$enabled wait=${wait.coerceAtLeast(0)}")
+                    if (!enabled || wait <= 0) return
 
                     val method = param.method
                     val target = param.thisObject
                     val args = param.args.copyOf()
                     handler.postDelayed({
                         try {
-                            XposedBridge.invokeOriginalMethod(method, target, args)
+                            // true = terminada al momento; hay que avisar como haría el original
+                            if (XposedBridge.invokeOriginalMethod(method, target, args) == true) {
+                                XposedHelpers.callMethod(callback, "invoke")
+                            }
                         } catch (t: Throwable) {
                             XposedBridge.log("$TAG Failed to open delayed recents: ${t.message}")
+                            // Se libera la cola para que recientes no quede bloqueado
+                            runCatching { XposedHelpers.callMethod(callback, "invoke") }
                         }
                     }, wait)
-                    XposedBridge.log("$TAG Recents delayed $wait ms")
-                    // El original también devuelve null cuando no encola la orden
-                    param.result = null
+                    // false = el launcher espera al callback antes de seguir con la cola
+                    param.result = false
                 }
             })
+            XposedBridge.log("$TAG Recents freeze hook loaded")
         } catch (t: Throwable) {
             XposedBridge.log("$TAG Failed to hook recents: ${t.message}")
         }
