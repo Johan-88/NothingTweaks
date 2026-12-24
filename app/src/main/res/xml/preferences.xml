@@ -410,6 +410,13 @@
             app:defaultValue="false"
             app:iconSpaceReserved="false" />
 
+        <SwitchPreferenceCompat
+            app:key="pref_fix_recents_freeze"
+            app:title="@string/pref_fix_recents_freeze_title"
+            app:summary="@string/pref_fix_recents_freeze_summary"
+            app:defaultValue="false"
+            app:iconSpaceReserved="false" />
+
         <Preference
             app:key="pref_nothing_icon_pack_apps"
             app:title="@string/icon_pack_apps_title"

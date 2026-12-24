@@ -195,6 +195,8 @@
     <string name="volume_steps_default">Predeterminado</string>
     <string name="pref_skip_hidden_apps_auth_title">Desbloquear aplicaciones ocultas directamente</string>
     <string name="pref_skip_hidden_apps_auth_summary">Abrir aplicaciones ocultas sin solicitar huella digital ni contraseña</string>
+    <string name="pref_fix_recents_freeze_title">Evitar congelación de recientes</string>
+    <string name="pref_fix_recents_freeze_summary">Retrasa un instante la reapertura de recientes justo tras cambiar de app (launchers de terceros).</string>
     <string name="icon_pack_apps_title">Iconos no monocromáticos</string>
     <string name="icon_pack_apps_summary">Las apps elegidas conservan su icono original, el resto se vuelve monocromático.</string>
     <string name="icon_pack_monochrome_requirement">Sin icono monocromático</string>
